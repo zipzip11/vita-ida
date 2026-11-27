@@ -171,6 +171,10 @@ class _Decoder:
 
         word0: format:4 symbol_segment:4 type:8 patch_segment:4 offset_lo:12
         word1: offset_hi:10 addend:22
+
+        vita-toolchain's sce-elf.h declares word1 as offset_hi:20 addend:12, but it never
+        emits this format; on retail kernel modules that split gives offsets far outside
+        the module, while 10/22 (as in Vita3K) lands on the right sites.
         """
         word1 = _word(data, position + 4)
         self._set_symbol(_bits(word, 4, 4))

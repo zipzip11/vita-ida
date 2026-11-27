@@ -127,6 +127,7 @@ class ExportLibrary:
     address: int  # of the sce_module_exports_raw structure
     size: int
     name: str | None  # None for the unnamed main library
+    name_address: int  # of the library name string (0 for the main library)
     nid: int
     version: tuple[int, int]
     attributes: int
@@ -162,6 +163,7 @@ class ImportLibrary:
     address: int  # of the import structure
     size: int  # 0x34 or 0x24
     name: str
+    name_address: int  # of the library name string
     nid: int
     version: int
     attributes: int
@@ -278,8 +280,8 @@ class VitaModule:
             for i, (nid, kind, value) in enumerate(zip(nids, kinds, values))
         ]
         name = self.image.cstring(library_name) if library_name else None
-        return ExportLibrary(address, size, name, library_nid, (major, minor), attributes,
-                             nid_table, entry_table, symbols)
+        return ExportLibrary(address, size, name, library_name, library_nid, (major, minor),
+                             attributes, nid_table, entry_table, symbols)
 
     # -- imports -----------------------------------------------------------------------
 
@@ -322,7 +324,7 @@ class VitaModule:
                 symbols.append(ImportedSymbol(nid, kind, nid_table + 4 * i, entry_table + 4 * i,
                                               entry, references))
 
-        return ImportLibrary(address, size, name, library_nid, version, attributes,
+        return ImportLibrary(address, size, name, library_name, library_nid, version, attributes,
                              func_nid_table, func_entry_table, var_nid_table, var_entry_table,
                              tls_nid_table, tls_entry_table, symbols)
 
