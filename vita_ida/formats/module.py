@@ -39,7 +39,6 @@ class WellKnownNid(IntEnum):
     MODULE_SDK_VERSION = 0x936C8A78
     MODULE_START_THREAD_PARAMETER = 0x1A9822A4
     MODULE_STOP_THREAD_PARAMETER = 0xD20886EB
-    MODULE_PROC_PARAM = 0x5DD3CA8F  # seen in some kernel modules
 
 
 WELL_KNOWN_NAMES = {
@@ -52,15 +51,12 @@ WELL_KNOWN_NAMES = {
     WellKnownNid.MODULE_SDK_VERSION: "module_sdk_version",
     WellKnownNid.MODULE_START_THREAD_PARAMETER: "module_start_thread_parameter",
     WellKnownNid.MODULE_STOP_THREAD_PARAMETER: "module_stop_thread_parameter",
-    WellKnownNid.MODULE_PROC_PARAM: "module_proc_param",
 }
 
 
 class ExportAttribute(IntFlag):
     AUTO_EXPORT = 0x0001
-    WEAK_EXPORT = 0x0002
     NOLINK_EXPORT = 0x0004
-    PLUGIN_LINK_EXPORT = 0x0010
     SYSCALL_EXPORT = 0x4000  # kernel library callable from user mode through syscalls
     MAIN_EXPORT = 0x8000  # the unnamed library with module_start, module_info, ...
 

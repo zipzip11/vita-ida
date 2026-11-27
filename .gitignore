@@ -1,5 +1,8 @@
-# Reference material and sample binaries (not ours to redistribute)
+# Local reference material and sample binaries
 /refs/
+
+# Tests that need the local sample binaries
+/tests/local/
 
 # IDA databases
 *.i64
@@ -15,10 +18,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-
-# Local tool settings
-.claude/settings.local.json
 .venv/
 
-# Tests that need local sample binaries (refs/samples/)
-/tests/local/
+# Local tool settings
+.claude/

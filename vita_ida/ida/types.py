@@ -14,7 +14,7 @@ typedef struct sce_module_info_raw {
     unsigned short attributes;
     unsigned char version[2];       /* major, minor */
     char name[27];
-    unsigned char type;             /* 6 for modules and executables */
+    unsigned char type;             /* usually 6 */
     void *gp_value;
     unsigned int export_top;        /* offsets from the start of the segment */
     unsigned int export_end;

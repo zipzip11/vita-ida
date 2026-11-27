@@ -40,7 +40,7 @@ class SegmentType(IntEnum):
     SCE_COMMENT = 0x6FFFFF00
     SCE_VERSION = 0x6FFFFF01  # list of SDK library objects linked into the module
     ARM_EXIDX = 0x70000001
-    SCE_ARMRELA = 0x700000A4  # relocations in the format of early SDKs
+    SCE_ARMRELA = 0x700000A4  # an older relocation format (not supported)
 
 
 PF_X = 1

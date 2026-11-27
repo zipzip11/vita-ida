@@ -27,26 +27,52 @@ An IDA Pro 9 loader for PlayStation Vita executables and modules: `eboot.bin`,
 - Applies structure types to the module info, import and export tables, and
   the process parameters. The listing header shows the linked SDK objects.
 
+## Requirements
+
+IDA Pro 9 with IDAPython (Python 3.10 or later). Developed and tested with
+IDA 9.5. The loader has no other dependencies.
+
 ## Install
+
+On Linux and macOS:
 
     ./install.sh
 
 This symlinks `vita_loader.py` into `~/.idapro/loaders` (or `$IDAUSR/loaders`).
-The loader finds the `vita_ida` package through the symlink, so edits to the
-checkout take effect the next time a file is opened.
+The loader finds the `vita_ida` package through the symlink, so updating the
+checkout updates the loader.
 
-Extra NID names can go in `~/.idapro/vita_nids.txt`, one `NID name` per line;
-they take priority over the bundled database.
+On Windows, copy (or symlink) both `vita_loader.py` and the `vita_ida` folder
+into `%APPDATA%\Hex-Rays\IDA Pro\loaders`.
+
+Then open a Vita file in IDA and pick "PlayStation Vita ELF" or "PlayStation
+Vita SELF" in the load dialog (it is listed first).
+
+### Extra names
+
+NIDs missing from the bundled database can be named in a `vita_nids.txt` file
+in the IDA user directory (`~/.idapro` on Linux and macOS,
+`%APPDATA%\Hex-Rays\IDA Pro` on Windows): one `NID name` pair per line, e.g.
+`0x935CD196 module_start`. These names take priority over the bundled ones.
+
+## Limitations
+
+- Encrypted SELFs cannot be loaded; decrypt them on a console first.
+- Relocations in program headers of type `0x700000A4` (an older format) and
+  imported TLS variables are not supported; the loader warns when it meets them.
+- Names and prototypes are only as complete as vita-headers: kernel libraries
+  in particular have many unnamed NIDs.
 
 ## Tools
 
-These run without IDA:
+    tools/dump_module.py eboot.bin --symbols   # what the parsers see, without IDA
+    tools/self2elf.py eboot.bin                # extract the ELF from a SELF
 
-    tools/dump_module.py eboot.bin --symbols   # what the parsers see
-    tools/self2elf.py eboot.bin                # SELF -> ELF
-    tools/gen_nids.py refs/vita-headers        # rebuild vita_ida/data/nids.json
-    tools/build_til.py refs/vita-headers       # rebuild vita_ida/data/vita_*.til (needs IDA's
-                                               # tilib and VitaSDK)
+To regenerate the bundled data from a vita-headers checkout:
+
+    tools/gen_nids.py path/to/vita-headers     # vita_ida/data/nids.json (needs PyYAML)
+    tools/build_til.py path/to/vita-headers    # vita_ida/data/vita_*.til (needs IDA's
+                                               # tilib, $IDADIR, and VitaSDK)
 
 ## Layout
 
@@ -65,3 +91,16 @@ These run without IDA:
 
 The tests build a small homebrew program with [VitaSDK](https://vitasdk.org)
 (`$VITASDK` or `~/vitasdk`) and are skipped without it.
+
+## Acknowledgements
+
+- [vita-headers](https://github.com/vitasdk/vita-headers): the NID database and
+  headers behind the bundled names and types (see `THIRD_PARTY_NOTICES.md`).
+- [Vita3K](https://github.com/Vita3K/Vita3K) and
+  [vita-toolchain](https://github.com/vitasdk/vita-toolchain): references for
+  the relocation and module formats.
+
+## License
+
+MIT; see `LICENSE`. The bundled data derived from vita-headers and newlib is
+covered by their licenses; see `THIRD_PARTY_NOTICES.md`.

@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 import ida_bytes
-import ida_nalt
 import ida_entry
 import ida_funcs
+import ida_nalt
 import ida_name
 import ida_offset
 import ida_ua
 
 from ..formats.linking import LinkResult
-from ..formats.module import (IMPORT_STUB_SIZE, WELL_KNOWN_NAMES, ExportLibrary, ImportLibrary,
-                              SymbolKind, VitaModule)
+from ..formats.module import IMPORT_STUB_SIZE, WELL_KNOWN_NAMES, ImportLibrary, SymbolKind, VitaModule
 from ..nids import NidDatabase
 from . import arm, types
 
@@ -57,8 +56,9 @@ class Namer:
         return f"{prefix}_{nid:08X}"
 
 
-def _define_nid_table(start: int, nids: list[int], names: list[str]) -> None:
-    for i, (nid, name) in enumerate(zip(nids, names)):
+def _define_nid_table(start: int, names: list[str]) -> None:
+    """NIDs as dwords, each commented with the name it stands for."""
+    for i, name in enumerate(names):
         ea = start + 4 * i
         ida_bytes.create_dword(ea, 4)
         ida_bytes.set_cmt(ea, name, True)
@@ -94,7 +94,7 @@ def _annotate_import_library(library: ImportLibrary, namer: Namer) -> dict[int, 
         if not symbols:
             continue
         symbol_names = [namer.name(library.name, library.nid, symbol.nid) for symbol in symbols]
-        _define_nid_table(nid_table, [symbol.nid for symbol in symbols], symbol_names)
+        _define_nid_table(nid_table, symbol_names)
         _define_pointer_table(entry_table, len(symbols))
         for symbol, name in zip(symbols, symbol_names):
             names[symbol.nid_slot] = name
@@ -151,7 +151,7 @@ def apply_exports(module: VitaModule, namer: Namer) -> list[tuple[int, bool]]:
 
         names = [namer.name(library.name, library.nid, symbol.nid, library.is_main)
                  for symbol in library.symbols]
-        _define_nid_table(library.nid_table, [symbol.nid for symbol in library.symbols], names)
+        _define_nid_table(library.nid_table, names)
         _define_pointer_table(library.entry_table, len(library.symbols))
 
         for symbol, name in zip(library.symbols, names):

@@ -22,7 +22,7 @@ from ..formats.relocations import RelocType, relocated_word
 
 def _is_thumb_mov(word: int) -> bool:
     """A 32-bit Thumb MOVW/MOVT (first halfword 11110x10x100xxxx)."""
-    return (word & 0xFB50) == 0xF240
+    return (word & 0xFB70) == 0xF240
 
 
 def _mov_relocation_type(kind: int, word: int) -> int:

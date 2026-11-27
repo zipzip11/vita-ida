@@ -8,6 +8,7 @@ directory (see install.sh); the vita_ida package is found next to the real file.
 from __future__ import annotations
 
 import os
+import struct
 import sys
 
 _REPOSITORY = os.path.dirname(os.path.realpath(__file__))
@@ -73,14 +74,13 @@ def load_file(li, neflags, format):
     except SelfEncryptedError as error:
         ida_kernwin.warning(f"vita-ida: {error}")
         return 0
-    except ValueError as error:
+    except (ValueError, struct.error, IndexError) as error:  # a damaged or truncated file
         ida_kernwin.warning(f"vita-ida: cannot load this file: {error}")
         return 0
 
     source = "SELF" if is_self(data) else "ELF"
     load_module_into_database(module, file_backed=(source == "ELF"), source=source)
     return 1
-
 
 
 def move_segm(frm, to, sz, fileformatname):

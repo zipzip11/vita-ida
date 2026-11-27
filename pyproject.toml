@@ -3,6 +3,8 @@ name = "vita-ida"
 version = "0.1.0"
 description = "IDA Pro loader for PlayStation Vita executables and modules (ELF and SELF)"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 
 [project.optional-dependencies]
 dev = ["pytest", "pyyaml"]  # pyyaml is only needed by tools/gen_nids.py
