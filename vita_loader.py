@@ -41,6 +41,8 @@ def _format_name(header: bytes) -> str | None:
     if is_self(header):
         self_file = SelfFile(header)  # raises on a damaged header; accept_file catches that
         kind = kinds.get(self_file.elf_header.type, "module")
+        if self_file.is_encrypted:
+            return f"PlayStation Vita SELF ({kind}, encrypted: cannot be loaded)"
         return f"PlayStation Vita SELF ({kind})"
     return None
 
