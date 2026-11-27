@@ -1,0 +1,11 @@
+[project]
+name = "vita-ida"
+version = "0.1.0"
+description = "IDA Pro loader for PlayStation Vita executables and modules (ELF and SELF)"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+dev = ["pytest", "pyyaml"]  # pyyaml is only needed by tools/gen_nids.py
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
