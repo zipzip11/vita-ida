@@ -33,6 +33,12 @@ def load_nid_database() -> NidDatabase:
     return nids
 
 
+def is_kernel_module(module: VitaModule, nids: NidDatabase) -> bool:
+    """A module that imports kernel libraries (the NID database knows which ones are)."""
+    return any(nids.libraries[library.nid].kernel for library in module.imports
+               if library.nid in nids.libraries)
+
+
 def _module_start(module: VitaModule) -> tuple[int, bool] | None:
     """Address and mode of module_start: the main export's copy carries the Thumb bit."""
     export = module.main_export_symbol(WellKnownNid.MODULE_START)
@@ -61,7 +67,9 @@ def load_module_into_database(module: VitaModule, file_backed: bool, source: str
     # Modes are set from the least to the most authoritative source, each overriding
     # the previous one at the same address: import stubs (ARM), unwind table entries
     # (Thumb bit in each function address), then exports.
-    namer = symbols.Namer(load_nid_database())
+    nids = load_nid_database()
+    namer = symbols.Namer(nids)
+    type_libraries = types.load_type_libraries(kernel=is_kernel_module(module, nids))
     stub_count = symbols.apply_imports(module, link_result, namer)
     for entry in module.exidx:
         arm.set_mode(entry.function & ~1, bool(entry.function & 1))
@@ -90,6 +98,7 @@ def load_module_into_database(module: VitaModule, file_backed: bool, source: str
         f"{len(module.imports)} import libraries ({stub_count} functions, "
         f"{len(link_result.extern_slots)} variables)")
     log(f"names: {namer.known} from the NID database, {namer.unknown} unknown; "
+        f"{namer.typed} prototypes from {', '.join(type_libraries) or 'no type library'}; "
         f"{len(module.relocations)} relocations, {len(link_result.fixups)} fixups, "
         f"{len(module.exidx)} functions from unwind tables")
     for warning in module.warnings + link_result.warnings:

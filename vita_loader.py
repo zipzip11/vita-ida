@@ -17,7 +17,7 @@ if _REPOSITORY not in sys.path:
 import ida_kernwin  # noqa: E402
 import ida_loader  # noqa: E402
 
-HEADER_READ_SIZE = 0x400  # enough for the SCE header and the ELF header it points to
+HEADER_READ_SIZE = 0x1000  # a SELF header (SCE header, ELF header, segment infos) fits in its first page
 
 
 def _forget_package() -> None:

@@ -38,6 +38,11 @@ class Namer:
         self.nids = nids
         self.known = 0
         self.unknown = 0
+        self.typed = 0  # symbols that got a prototype from the type libraries
+
+    def apply_type(self, ea: int, name: str, functions_only: bool = False) -> None:
+        if types.apply_declared_type(ea, name, functions_only):
+            self.typed += 1
 
     def name(self, library_name: str | None, library_nid: int, nid: int, main_library: bool = False) -> str:
         if main_library and nid in WELL_KNOWN_NAMES:
@@ -123,12 +128,14 @@ def apply_imports(module: VitaModule, link_result: LinkResult, namer: Namer) -> 
             if name in NO_RETURN:
                 function.flags |= ida_funcs.FUNC_NORET
             ida_funcs.update_func(function)
+        namer.apply_type(stub, name, functions_only=True)
 
     for slot in link_result.extern_slots:
         name = names_by_slot[slot.symbol.nid_slot]
         set_name(slot.address, name)
         ida_bytes.set_cmt(slot.address, f"imported variable from {slot.library.name}, "
                                         f"NID 0x{slot.symbol.nid:08X}", False)
+        namer.apply_type(slot.address, name)
     return len(stubs)
 
 
@@ -151,6 +158,7 @@ def apply_exports(module: VitaModule, namer: Namer) -> list[tuple[int, bool]]:
             if symbol.kind == SymbolKind.FUNCTION:
                 arm.set_mode(symbol.address, symbol.is_thumb)
                 ida_entry.add_entry(symbol.address, symbol.address, name, True)
+                namer.apply_type(symbol.address, name, functions_only=True)
                 functions.append((symbol.address, symbol.is_thumb))
             else:
                 ida_entry.add_entry(symbol.address, symbol.address, name, False)

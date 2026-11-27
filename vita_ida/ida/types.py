@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pathlib
+
 import ida_bytes
 import ida_typeinf
 
@@ -132,4 +134,41 @@ def apply_type(ea: int, declaration: str | ida_typeinf.tinfo_t) -> bool:
     """Apply a type (C text such as "sce_module_info_raw", or a tinfo) to the data at ea."""
     tif = parse_type(declaration) if isinstance(declaration, str) else declaration
     ida_bytes.del_items(ea, ida_bytes.DELIT_SIMPLE, tif.get_size())
+    return ida_typeinf.apply_tinfo(ea, tif, ida_typeinf.TINFO_DEFINITE)
+
+
+# -- prototypes from the bundled type libraries (built by tools/build_til.py) ----------
+
+TYPE_LIBRARY_DIR = pathlib.Path(__file__).resolve().parent.parent / "data"
+
+
+def load_type_libraries(kernel: bool) -> list[str]:
+    """Add the vita-headers type libraries to the database; returns the ones loaded.
+
+    Kernel modules get the kernel library first (its declarations win), then the
+    user one, since kernel modules also export syscalls declared on the user side.
+    """
+    names = ["vita_kernel", "vita_user"] if kernel else ["vita_user"]
+    loaded = []
+    for name in names:
+        path = TYPE_LIBRARY_DIR / f"{name}.til"
+        if path.exists() and ida_typeinf.add_til(str(path), ida_typeinf.ADDTIL_DEFAULT) == ida_typeinf.ADDTIL_OK:
+            loaded.append(name)
+    return loaded
+
+
+def declared_type(name: str) -> ida_typeinf.tinfo_t | None:
+    """The type of a function or variable declared in the loaded type libraries."""
+    til = ida_typeinf.get_idati()
+    found = ida_typeinf.get_named_type(til, name, ida_typeinf.NTF_SYMU)
+    if found is None:
+        return None
+    tif = ida_typeinf.tinfo_t()
+    return tif if tif.deserialize(til, found[1], found[2]) else None
+
+
+def apply_declared_type(ea: int, name: str, functions_only: bool = False) -> bool:
+    tif = declared_type(name)
+    if tif is None or (functions_only and not tif.is_func()):
+        return False
     return ida_typeinf.apply_tinfo(ea, tif, ida_typeinf.TINFO_DEFINITE)

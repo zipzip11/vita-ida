@@ -20,6 +20,9 @@ An IDA Pro 9 loader for PlayStation Vita executables and modules: `eboot.bin`,
   as fixups: relocated data becomes offsets, and the database can be rebased.
   Rebasing re-encodes MOVW/MOVT immediates correctly, which IDA's generic
   fixup handling does not.
+- Applies **prototypes** (with parameter names) to imports and exports from type
+  libraries built from vita-headers and the C library headers: user-mode
+  modules get `vita_user.til`, kernel modules `vita_kernel.til` as well.
 - Finds function starts in the **ARM unwind tables** (`.ARM.exidx`).
 - Applies structure types to the module info, import and export tables, and
   the process parameters. The listing header shows the linked SDK objects.
@@ -42,13 +45,16 @@ These run without IDA:
     tools/dump_module.py eboot.bin --symbols   # what the parsers see
     tools/self2elf.py eboot.bin                # SELF -> ELF
     tools/gen_nids.py refs/vita-headers        # rebuild vita_ida/data/nids.json
+    tools/build_til.py refs/vita-headers       # rebuild vita_ida/data/vita_*.til (needs IDA's
+                                               # tilib and VitaSDK)
 
 ## Layout
 
     vita_loader.py        IDA entry point (accept_file, load_file, move_segm)
     vita_ida/formats/     file formats, pure Python, no IDA imports
     vita_ida/ida/         everything that touches the IDA database
-    vita_ida/nids.py      NID lookup; data/nids.json is generated
+    vita_ida/nids.py      NID lookup
+    vita_ida/data/        generated: NID database and type libraries
     tools/                command-line tools
     tests/                pytest
 
